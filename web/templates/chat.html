@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - Random Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 min-h-screen">
+    <div class="flex flex-col h-screen">
+        <!-- Header -->
+        <div class="bg-white/10 backdrop-blur-lg border-b border-white/20 p-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-white font-semibold">Random Chat</h1>
+                        <p id="connectionStatus" class="text-gray-300 text-sm">Connecting...</p>
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <button id="nextBtn" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors">
+                        Next
+                    </button>
+                    <button id="disconnectBtn" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors">
+                        Disconnect
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Messages will appear here -->
+        </div>
+
+        <!-- Waiting Screen -->
+        <div id="waitingScreen" class="flex-1 flex items-center justify-center">
+            <div class="text-center">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+                <h3 class="text-white text-xl font-semibold mb-2">Looking for someone to chat with...</h3>
+                <p class="text-gray-300">Please wait while we find you a chat partner</p>
+            </div>
+        </div>
+
+        <!-- Message Input -->
+        <div id="messageInput" class="hidden bg-white/10 backdrop-blur-lg border-t border-white/20 p-4">
+            <div class="flex items-end space-x-3">
+                <!-- Media buttons -->
+                <div class="flex space-x-1">
+                    <button id="imageBtn" class="p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors" title="Send Image">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </button>
+                    <button id="voiceBtn" class="p-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors" title="Send Voice">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Text input -->
+                <div class="flex-1">
+                    <input type="text" id="textInput" placeholder="Type your message..." maxlength="255" class="w-full px-4 py-3 bg-white/20 text-white placeholder-gray-300 rounded-lg border border-white/30 focus:border-purple-500 focus:outline-none">
+                    <div class="text-right text-xs text-gray-400 mt-1">
+                        <span id="charCount">0</span>/255
+                    </div>
+                </div>
+
+                <!-- Send button -->
+                <button id="sendBtn" class="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors">
+                    Send
+                </button>
+            </div>
+        </div>
+
+        <!-- Hidden file inputs -->
+        <input type="file" id="imageFile" accept="image/*" style="display: none;">
+        <input type="file" id="voiceFile" accept="audio/*" style="display: none;">
+    </div>
+
+    <!-- Recording Modal -->
+    <div id="recordingModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white/20 backdrop-blur-lg rounded-2xl p-6 text-center">
+            <div class="w-16 h-16 bg-red-600 rounded-full mx-auto mb-4 flex items-center justify-center animate-pulse">
+                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z"/>
+                </svg>
+            </div>
+            <h3 class="text-white text-lg font-semibold mb-2">Recording...</h3>
+            <p class="text-gray-300 mb-4">Speak now (max 30 seconds)</p>
+            <div class="flex space-x-4 justify-center">
+                <button id="stopRecording" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg">Stop</button>
+                <button id="cancelRecording" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
